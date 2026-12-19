@@ -52,7 +52,7 @@ export default function Chat({ open, setOpen }) {
         ...h,
         {
           ...fallback,
-          answer: "Local policy search (AI unavailable, " + code + ") · " + fallback.answer,
+          answer: fallback.answer,
         },
       ]);
     } finally {
