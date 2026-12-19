@@ -26,16 +26,25 @@ export default function Chat({ open, setOpen }) {
     type("");
     wait(true);
     try {
-      const { answer, sources, refused } = await api("support/ask", {
-        question,
+      const previous = history
+        .filter((m) => m.question)
+        .slice(-2)
+        .map((m) => m.question);
+      const response = await fetch("/api/support", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question, previous }),
       });
+      if (!response.ok) throw Error();
+      const { answer, sources, refused } = await response.json();
       set((h) => [...h, { answer: mask(answer), sources, refused }]);
     } catch {
+      const fallback = await api("support/ask", { question });
       set((h) => [
         ...h,
         {
-          answer:
-            "Support is unavailable. Check the FastAPI connection and try again.",
+          ...fallback,
+          answer: "Local policy search (AI unavailable) · " + fallback.answer,
         },
       ]);
     } finally {
@@ -47,15 +56,20 @@ export default function Chat({ open, setOpen }) {
       <header>
         <Headphones />
         <div>
-          OrderWise policy search
-          <small>● {busy ? "Checking policies…" : "Local keyword search"}</small>
+          OrderWise support
+          <small>
+            ● {busy ? "Checking policies…" : "English · Hindi · Hinglish"}
+          </small>
         </div>
         <button aria-label="Close" onClick={() => setOpen(false)}>
           <X />
         </button>
       </header>
       <div ref={list} className="overflow-auto p-4" aria-live="polite">
-        <p>Search 18 sample policies. No live order access.</p>
+        <p>
+          Ask about 18 sample policies. Gemini may receive this and two previous
+          questions. Avoid personal details. No live order access.
+        </p>
         {Object.keys(prompts).map((k) => (
           <button
             className="chip"
@@ -84,6 +98,7 @@ export default function Chat({ open, setOpen }) {
         }}
       >
         <input
+          maxLength={400}
           autoFocus
           placeholder="Type your question…"
           value={input}

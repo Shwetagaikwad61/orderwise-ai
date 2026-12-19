@@ -102,7 +102,7 @@ const cuisines = [...new Set(shops.map((s) => s.cuisine))];
 const home = "Home",
   browse = "Restaurants",
   predict = "Predict Delivery",
-  support = "Policy search",
+  support = "Ask OrderWise",
   profile = "Recommended for you",
   analytics = "Analytics";
 function App() {
