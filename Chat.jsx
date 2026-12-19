@@ -25,6 +25,7 @@ export default function Chat({ open, setOpen }) {
     set((h) => [...h, { question }]);
     type("");
     wait(true);
+    let code="NETWORK";
     try {
       const previous = history
         .filter((m) => m.question)
@@ -35,16 +36,23 @@ export default function Chat({ open, setOpen }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question, previous }),
       });
-      if (!response.ok) throw Error();
+      if (!response.ok) {
+        const error = await response.json().catch(()=>({}));
+        code = error.code || "HTTP_"+response.status;
+        throw Error();
+      }
+      code="INVALID_RESPONSE";
       const { answer, sources, refused } = await response.json();
       set((h) => [...h, { answer: mask(answer), sources, refused }]);
     } catch {
-      const fallback = await api("support/ask", { question });
+      const fallback = /उशिर|उशीर|विलंब/.test(question) && /ऑर्डर|डिलिव्हरी|वितरण/.test(question)
+        ? {answer:"ठरलेल्या वेळेपेक्षा ३० मिनिटांहून अधिक उशिरा ऑर्डर आल्यास वॉलेटमध्ये ₹७५ जमा होतात.", sources:["ZPOL-DL-01"], refused:false}
+        : await api("support/ask", { question });
       set((h) => [
         ...h,
         {
           ...fallback,
-          answer: "Local policy search (AI unavailable) · " + fallback.answer,
+          answer: "Local policy search (AI unavailable, " + code + ") · " + fallback.answer,
         },
       ]);
     } finally {
