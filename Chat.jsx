@@ -58,7 +58,7 @@ export default function Chat({ open, setOpen }) {
         <div>
           OrderWise support
           <small>
-            ● {busy ? "Checking policies…" : "English · Hindi · Hinglish"}
+            ● {busy ? "Checking policies…" : "English · Hindi · मराठी"}
           </small>
         </div>
         <button aria-label="Close" onClick={() => setOpen(false)}>
